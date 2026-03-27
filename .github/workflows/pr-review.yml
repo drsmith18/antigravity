@@ -1,0 +1,56 @@
+name: PR Review — Auto Claude Summary
+
+# When any PR is opened or updated targeting main, Claude reads the diff
+# and posts a plain-English summary with a "safe to merge / needs changes" verdict.
+# This means the product lead never has to ask — it's always there.
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+    branches: [main]
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Apply needs-review label
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.payload.pull_request.number,
+              labels: ['needs-review']
+            });
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            You are reviewing a Pull Request for a non-technical product lead.
+            They cannot read code — your job is to translate this PR into plain English.
+
+            Write a comment with exactly these four sections:
+
+            ## What changed
+            One paragraph. Describe the changes in plain English — no code snippets, no jargon.
+
+            ## What this means for users
+            One sentence. What will users see or be able to do differently after this merges?
+
+            ## Verdict
+            Either: ✅ **Safe to merge** — with a one-sentence reason.
+            Or: ⚠️ **Needs changes** — with a numbered list of specific concerns.
+
+            ## Before you merge
+            Remind them: "Click the preview link posted by Vercel or Netlify above to verify this looks right on your phone before approving."
+
+            Keep everything in plain English. Be direct. No jargon.

@@ -1,12 +1,14 @@
 {
-  "name": "antigravity",
+  "name": "agentic-factory",
   "version": "0.1.0",
-  "description": "Agentic factory starter project",
+  "description": "Agentic factory starter template — write issues, agents build, you approve.",
   "scripts": {
     "start": "node server.js",
-    "test": "jest"
+    "test": "jest",
+    "lint": "eslint ."
   },
   "devDependencies": {
+    "eslint": "^9.0.0",
     "jest": "^29.0.0"
   }
 }

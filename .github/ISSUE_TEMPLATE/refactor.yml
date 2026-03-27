@@ -1,0 +1,37 @@
+name: "Clean Up / Tech Debt"
+description: "Something in the codebase needs tidying up, simplifying, or restructuring."
+title: "[Refactor] "
+labels: ["jules", "refactor"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Clean Up Request
+        Use this when something works but could be simpler, faster, or easier to maintain.
+        Jules will handle it and open a PR for your review.
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What needs cleaning up?
+      description: Describe the area of code or behaviour you want improved.
+      placeholder: "Example: The user login code is in three different files and hard to follow. It should all be in one place."
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: Why now? What's broken or slowing things down?
+      description: Help Jules understand the urgency or impact.
+      placeholder: "Example: Every time we need to change the login flow we have to edit three files and it's easy to miss one."
+    validations:
+      required: true
+
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Any constraints? (optional)
+      description: Anything that must NOT change — e.g. the UI should look the same, the API must stay compatible.
+    validations:
+      required: false

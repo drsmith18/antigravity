@@ -1,16 +1,19 @@
-name: AI Triage — Welcome New Issues
+name: AI Triage
 
-# Posts a helpful comment on every new issue explaining how to
-# invoke Jules and Claude Code, so the product lead always knows
-# what to do next.
+# Posts a helpful comment on every new issue explaining how to invoke
+# Jules and Claude Code. When an issue is labeled "jules", runs a
+# clarification check before Jules begins work.
 
 on:
   issues:
-    types: [opened]
+    types: [opened, labeled]
 
 jobs:
   welcome:
+    # Only fire the welcome comment when the issue is first opened
+    if: github.event.action == 'opened'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       issues: write
     steps:
@@ -46,3 +49,39 @@ jobs:
               issue_number: context.payload.issue.number,
               body
             });
+
+  clarification-check:
+    # When jules label is applied, ask Claude to validate the issue is clear enough
+    if: github.event.action == 'labeled' && github.event.label.name == 'jules'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Apply in-progress label
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.payload.issue.number,
+              labels: ['in-progress']
+            });
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Review this GitHub issue and determine if it has enough detail for an AI agent (Jules) to implement it without further clarification.
+
+            A good issue should include:
+            - A clear description of what needs to be built or changed
+            - Enough context to understand the goal
+            - Some indication of what "done" looks like
+
+            If the issue IS clear enough: post a short comment saying Jules has enough to go on and will begin shortly.
+
+            If the issue NEEDS more detail: post a comment listing (as a numbered checklist) the specific questions that need answering before Jules can start. Be friendly and specific. Do NOT start implementing — just ask the questions.
+
+            Keep your response in plain English. The product lead is non-technical.

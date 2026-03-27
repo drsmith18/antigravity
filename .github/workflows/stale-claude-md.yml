@@ -1,0 +1,38 @@
+name: CLAUDE.md Freshness Check
+
+# Runs on the 1st of every month. Asks Claude to compare CLAUDE.md
+# against the actual codebase and flag anything that's out of date.
+# Posts a GitHub issue if updates are needed.
+
+on:
+  schedule:
+    - cron: '0 9 1 * *'   # 9am UTC on the 1st of every month
+  workflow_dispatch:        # allow manual trigger from Actions UI
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Read CLAUDE.md and then scan the rest of the codebase (package.json, any workflow files, source files).
+
+            Check whether CLAUDE.md is still accurate. Specifically look for:
+            - Stack or framework changes not reflected in CLAUDE.md
+            - New scripts or commands missing from the "How to Run" section
+            - Labels or workflow conventions that have changed
+            - Any sections that are clearly outdated or misleading
+
+            If everything looks accurate: do nothing. Do not post an issue or comment.
+
+            If anything is outdated: create a GitHub issue titled "CLAUDE.md needs an update" with a numbered list of specific sections to update and what they should say. Label the issue "chore".
+
+            Be concise. Plain English only.

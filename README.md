@@ -1,107 +1,137 @@
 # Agentic Factory — Starter Kit
 
-> Your job: write issues. The agents' job: write code.
+> Your job: write issues. The agents' job: write code. Your job again: verify on your phone and approve.
 
-This repository is set up so you can build software by describing what you want
-in plain English — no coding required. Two AI agents do the building:
+This is a reusable template for building software with AI agents — no coding required.
+Two agents do the building. You do the approving.
 
 | Agent | Role | How to trigger |
 |-------|------|----------------|
-| **Jules** (Google) | Silent contractor — picks up tickets, writes code, opens PRs | Add the `jules` label to an issue |
-| **Claude Code** (Anthropic) | On-call engineer — answers questions, explains code, reviews PRs | Type `@claude` in any comment |
+| **Jules** (Google) | Silent contractor — picks up issues, writes code, opens PRs | Add the `jules` label to an issue |
+| **Claude Code** (Anthropic) | On-call engineer — explains code, answers questions, reviews PRs | Type `@claude` in any comment |
 
 ---
 
-## Quick Start (One-Time Setup)
+## Quick Start (One-Time Setup — ~5 min)
 
-### 1. Install the Jules GitHub App
+```bash
+git clone <your-repo-url>
+cd agentic-factory
+./setup.sh
+```
 
-1. Go to [github.com/apps/google-labs-jules](https://github.com/apps/google-labs-jules)
-2. Click **Install**
-3. Select **Only select repositories** and choose this repo
-4. Done — Jules is now watching for issues labeled `jules`
+Then follow the printed instructions to:
+1. Rename the repo to `agentic-factory` (GitHub Settings)
+2. Install the Jules GitHub App
+3. Add your `ANTHROPIC_API_KEY` secret
+4. Connect Vercel or Netlify for preview deployments (free)
+5. Fill in `CLAUDE.md` with what you're building
 
-### 2. Add Your Anthropic API Key
-
-This lets Claude Code respond to `@claude` mentions in issues and PRs.
-
-1. Get a key at [console.anthropic.com](https://console.anthropic.com) (free tier available)
-2. Go to this repo on GitHub → **Settings** → **Secrets and variables** → **Actions**
-3. Click **New repository secret**
-4. Name: `ANTHROPIC_API_KEY`, Value: your key
-5. Click **Add secret**
+**No local setup?** Open the repo in [GitHub Codespaces](https://github.com/features/codespaces) — everything is pre-configured, runs in your browser.
 
 ---
 
 ## Day-to-Day Workflow
 
-### Submitting a Feature
+### Writing a feature (from your phone)
 
-1. Click **Issues** → **New Issue**
-2. Choose **Feature Brief**
-3. Fill in what you want — no jargon needed
-4. Submit → Jules automatically picks it up and starts building
+1. GitHub → **Issues** → **New Issue** → choose **Feature Brief**
+2. Answer the three questions in plain English — no jargon needed
+3. Submit — Jules is automatically notified and starts building
 
-### Asking Claude a Question
+**Tips for good issues:**
+- Be specific about what "done" looks like ("I can click a button and see X")
+- One feature per issue — Jules works best on focused, vertical slices
+- If Jules asks clarifying questions before starting, answer them in the thread
 
-Type `@claude` anywhere in a comment. Examples:
+### Asking Claude a question
 
-- `@claude can you explain what this PR changes in plain English?`
-- `@claude what would be a good way to add user login?`
-- `@claude is this code safe?`
+Type `@claude` anywhere in a comment:
 
-### Reviewing a PR
+- `@claude what does this PR change?`
+- `@claude is this safe to merge?`
+- `@claude what would be the simplest way to add user login?`
 
-When Jules finishes a feature, it opens a Pull Request. You'll get a GitHub notification.
+### Reviewing a PR Jules opened
 
-1. Open the PR
-2. Not sure what you're looking at? Comment: `@claude explain this PR to me like I'm not a developer`
-3. Want a change? Leave a comment describing what you want differently
-4. Happy with it? Click **Merge pull request**
+1. Open the PR — Claude has already posted a plain-English summary at the top
+2. Read the summary: it tells you what changed and whether it's safe to merge
+3. Click the **preview URL** (posted by Vercel or Netlify) to see the feature live on your phone
+4. Happy? Click **Merge pull request**
+5. Want changes? Leave a comment — Jules or Claude will handle it
 
-### Giving Feedback on Something Already Built
+### Cleaning something up
 
-1. Click **Issues** → **New Issue**
-2. Choose **Feedback / Change Request**
-3. Describe what you expected vs what you got
-4. Jules picks it up automatically
-
----
-
-## Using This from VS Code
-
-1. Install [VS Code](https://code.visualstudio.com)
-2. Install the **Claude Code** extension from the VS Code Marketplace (search `Claude Code`)
-3. Open this repo folder in VS Code
-4. The Claude Code panel appears in the sidebar — it already knows your project from `CLAUDE.md`
-5. Ask it anything in the chat, or ask it to make changes directly in your files
-
-You don't have to choose between VS Code and the web. Use whichever feels natural for the task.
+1. Issues → **New Issue** → choose **Clean Up / Tech Debt**
+2. Describe what's messy and why it matters
+3. Jules handles it and opens a PR
 
 ---
 
-## Updating the Product Brief
+## If Something Breaks
 
-Open `CLAUDE.md` and update it whenever your product direction changes.
-Every agent reads this file first — it's how they know what you're building and how you want it done.
+Go to **Actions** → **Revert Last Merge** → click **Run workflow** → follow the prompts.
+This creates a rollback PR automatically. You don't need to know git.
+
+---
+
+## What Happens Automatically
+
+| Event | What fires |
+|-------|-----------|
+| New issue created | Welcome comment explaining how to use Jules and Claude |
+| `jules` label added | Claude checks the issue is clear; Jules starts building |
+| PR opened | CI (lint + tests) runs; Claude posts a plain-English summary |
+| PR preview deployed | Vercel/Netlify posts a clickable preview URL |
+| Something merges to main | Entry added to the `📦 Shipped` changelog issue |
+| 1st of each month | Claude checks if `CLAUDE.md` is still accurate |
+
+---
+
+## Privacy Notice
+
+> Jules sends your code and issues to **Google's API**.
+> Claude Code sends your code and issues to **Anthropic's API**.
+> Do not put passwords, customer personal data, or confidential business secrets in issues or code.
+
+---
+
+## Reusing This Template
+
+1. Go to this repo on GitHub
+2. Click **Use this template** → **Create a new repository**
+3. Clone the new repo and run `./setup.sh`
+4. Update `CLAUDE.md` with your new product description
+5. Write your first issue
 
 ---
 
 ## File Map
 
 ```
-├── CLAUDE.md                          ← Your product brief (agents read this first)
-├── index.html                         ← Starting point for your UI
-├── package.json                       ← Project config
-├── tests/                             ← Tests (agents add these alongside features)
+├── CLAUDE.md                              ← Product brief (agents read this first — keep it updated)
+├── index.html                             ← Starting point for your UI
+├── package.json                           ← Project config
+├── setup.sh                               ← One-time setup script
+├── CONTRIBUTING.md                        ← Guide for human developers joining the project
+├── tests/                                 ← Tests (agents add these alongside features)
+├── .devcontainer/
+│   └── devcontainer.json                  ← Codespaces config (open in browser, no install needed)
 ├── .github/
+│   ├── dependabot.yml                     ← Weekly security scanning for dependencies
 │   ├── ISSUE_TEMPLATE/
-│   │   ├── feature.yml                ← "I want to build X" form
-│   │   ├── question.yml               ← "Ask Claude" form
-│   │   └── feedback.yml               ← "This isn't right" form
+│   │   ├── feature.yml                    ← "I want to build X" form
+│   │   ├── question.yml                   ← "Ask Claude" form
+│   │   ├── refactor.yml                   ← "Clean this up" form
+│   │   └── feedback.yml                   ← "This isn't right" form
 │   └── workflows/
-│       ├── claude-code-action.yml     ← Powers @claude in comments
-│       └── ai-triage.yml              ← Welcome message on new issues
+│       ├── ci.yml                         ← Lint + tests (required before any PR can merge)
+│       ├── claude-code-action.yml         ← Powers @claude in comments
+│       ├── ai-triage.yml                  ← Welcome message + clarification check
+│       ├── pr-review.yml                  ← Auto plain-English PR summary
+│       ├── shipped.yml                    ← Logs every merge to a changelog issue
+│       ├── stale-claude-md.yml            ← Monthly CLAUDE.md freshness check
+│       └── revert-last-merge.yml          ← One-click rollback from Actions UI
 └── .claude/
-    └── settings.json                  ← Claude Code permissions
+    └── settings.json                      ← Claude Code permissions
 ```

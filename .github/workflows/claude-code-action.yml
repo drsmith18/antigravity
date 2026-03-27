@@ -2,6 +2,7 @@ name: Claude Code
 
 # Fires whenever someone types @claude in an issue or PR comment.
 # Claude Code will read the whole thread + codebase and respond.
+# Restricted to the repo owner to prevent unexpected API costs.
 
 on:
   issue_comment:
@@ -11,11 +12,14 @@ on:
 
 jobs:
   claude:
-    # Only run if the comment contains @claude
-    if: contains(github.event.comment.body, '@claude')
+    # Only run if the comment contains @claude AND was posted by the repo owner
+    if: |
+      contains(github.event.comment.body, '@claude') &&
+      github.event.comment.user.login == github.repository_owner
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
-      contents: write
+      contents: read
       issues: write
       pull-requests: write
     steps:
@@ -23,6 +27,3 @@ jobs:
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           # Claude reads CLAUDE.md automatically for project context.
-          # You can add extra instructions below if needed:
-          # claude_env: |
-          #   EXTRA_INSTRUCTIONS=Always respond in plain English, no jargon.
