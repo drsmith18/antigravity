@@ -1,0 +1,28 @@
+name: Claude Code
+
+# Fires whenever someone types @claude in an issue or PR comment.
+# Claude Code will read the whole thread + codebase and respond.
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+jobs:
+  claude:
+    # Only run if the comment contains @claude
+    if: contains(github.event.comment.body, '@claude')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Claude reads CLAUDE.md automatically for project context.
+          # You can add extra instructions below if needed:
+          # claude_env: |
+          #   EXTRA_INSTRUCTIONS=Always respond in plain English, no jargon.

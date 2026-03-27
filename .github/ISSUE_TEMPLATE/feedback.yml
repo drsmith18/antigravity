@@ -1,0 +1,35 @@
+name: "Feedback / Change Request"
+description: "Something was built but it's not quite right. Describe what you expected vs what you got."
+title: "[Feedback] "
+labels: ["feedback", "jules"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Feedback
+        Use this when something has been built (a PR was merged or is in review)
+        but it doesn't match what you had in mind.
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      placeholder: "Example: I expected the button to be blue and appear at the top of the page."
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: What actually happened?
+      placeholder: "Example: The button is grey and appears at the bottom."
+    validations:
+      required: true
+
+  - type: textarea
+    id: reference
+    attributes:
+      label: Link to the PR or feature this relates to
+      placeholder: "Paste a GitHub link here"
+    validations:
+      required: false

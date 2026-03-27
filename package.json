@@ -1,0 +1,12 @@
+{
+  "name": "antigravity",
+  "version": "0.1.0",
+  "description": "Agentic factory starter project",
+  "scripts": {
+    "start": "node server.js",
+    "test": "jest"
+  },
+  "devDependencies": {
+    "jest": "^29.0.0"
+  }
+}

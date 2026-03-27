@@ -1,0 +1,27 @@
+name: "Ask Claude"
+description: "Ask a question about the codebase, a PR, or get advice. Claude Code will respond in this thread."
+title: "[Question] "
+labels: ["claude"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Ask Claude
+        Type your question below. Claude Code will read the codebase and reply in this thread.
+        You can also just type `@claude` in any comment on any issue or PR.
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      placeholder: "Example: Can you explain what the login function does and why it might be slow?"
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Any extra context?
+      description: Paste a link to a PR, file, or error message if relevant.
+    validations:
+      required: false

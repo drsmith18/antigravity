@@ -1,0 +1,50 @@
+name: "Feature Brief"
+description: "Describe a new feature you want built. Jules will pick this up and implement it."
+title: "[Feature] "
+labels: ["jules"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Your Feature Brief
+        Fill in as much or as little as you know. Jules will figure out the rest.
+        You don't need to know how to code — just describe what you want.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the situation in plain English. What's frustrating or missing right now?
+      placeholder: "Example: Users can't see their recent activity anywhere on the page."
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: What should the solution look like?
+      description: Describe what you want to see. Screenshots, sketches, or just words — anything helps.
+      placeholder: "Example: A simple list on the homepage showing the last 5 actions the user took."
+    validations:
+      required: true
+
+  - type: textarea
+    id: done
+    attributes:
+      label: How will we know it's done?
+      description: What would you check to confirm this feature is working?
+      placeholder: |
+        Example:
+        - [ ] I can see a list of my recent activity on the homepage
+        - [ ] The list shows at most 5 items
+        - [ ] Clicking an item takes me to that page
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Any other context?
+      description: Links, examples from other products, edge cases to watch out for — anything else that might help.
+    validations:
+      required: false

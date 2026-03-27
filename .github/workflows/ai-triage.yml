@@ -1,0 +1,48 @@
+name: AI Triage — Welcome New Issues
+
+# Posts a helpful comment on every new issue explaining how to
+# invoke Jules and Claude Code, so the product lead always knows
+# what to do next.
+
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  welcome:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Post welcome comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const labels = context.payload.issue.labels.map(l => l.name);
+            const hasJules = labels.includes('jules') || labels.includes('feedback');
+            const hasClaude = labels.includes('claude');
+
+            let body = `## Your issue has been received!\n\n`;
+
+            if (hasJules) {
+              body += `**Jules** has been notified and will start working on this shortly.\n`;
+              body += `Jules will open a Pull Request when it has something ready for your review.\n\n`;
+            }
+
+            if (hasClaude) {
+              body += `**Claude Code** is on this. It will reply in this thread shortly.\n\n`;
+            }
+
+            body += `---\n`;
+            body += `**Tip:** You can talk to Claude at any time by typing \`@claude\` in a comment below.\n`;
+            body += `For example: \`@claude can you give me a quick summary of what this will involve?\`\n\n`;
+            body += `**Labels:**\n`;
+            body += `- \`jules\` → Jules builds it autonomously\n`;
+            body += `- \`claude\` → Claude Code answers/helps interactively\n`;
+
+            github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.payload.issue.number,
+              body
+            });
